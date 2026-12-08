@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensaios do Louvor</title>
+<style>
+/* ===== Tokens ===== */
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1d2040;--mute:#6b7090;--line:#dfe2ee;--navy:#272b66;--navy2:#3a3f8f;
+--g1:#1b7f4a;--g2:#5cb883;--g3:#e3f4ea;--yel:#f2d46b;--off:#e4e6ee;--red:#c0392b;--red2:#fbeae8;--blue:#2f6fdb;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit}
+h1,h2,h3{margin:0}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:1.1rem}
+header small{opacity:.8;display:block}
+main{max-width:980px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--navy);color:#fff;cursor:pointer;font-weight:600}
+.btn.sec{background:#eceefa;color:var(--navy)}
+.btn.ok{background:var(--g1)}
+.btn.bad{background:var(--red)}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.muted{color:var(--mute);font-size:.9rem}
+/* Lista de membros */
+.mlist{display:grid;gap:8px;margin:12px 0}
+.mitem{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+.mitem:hover{border-color:var(--navy2)}
+.tag{font-size:.8rem;background:#eceefa;color:var(--navy);border-radius:20px;padding:2px 10px}
+/* Abas */
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.tab{flex:1;white-space:nowrap;padding:10px 12px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-weight:600;color:var(--mute)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Grade de horários */
+.gridwrap{overflow-x:auto}
+.grid{display:grid;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;min-width:320px}
+.gh,.gt{font-size:.78rem;text-align:center;color:var(--mute);font-weight:600}
+.gt{align-self:center;text-align:right;padding-right:4px}
+.cell{height:32px;border-radius:6px;background:var(--off);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+.cell.on{background:var(--g2)}
+.legend{display:flex;gap:12px;font-size:.85rem;color:var(--mute);margin:8px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+/* Calendário */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{text-align:center;font-size:.78rem;color:var(--mute);font-weight:600}
+.day{aspect-ratio:1;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;position:relative;font-weight:600}
+.day.out{visibility:hidden}
+.day.hoje{border:2px solid var(--navy)}
+.day .dot{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%}
+.dot.r{background:var(--red)}.dot.b{background:var(--blue)}
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(20,22,50,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+.opt{display:block;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px;cursor:pointer}
+.opt.on{border-color:var(--navy2);background:#eceefa}
+/* Painel */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;cursor:pointer;font-size:.88rem}
+.chip.on{background:var(--g3);border-color:var(--g1);color:var(--g1);font-weight:600}
+.chip.q{background:#eceefa;color:var(--navy);font-weight:600}
+.free{background:var(--g3);border-radius:8px;padding:8px 10px;margin:4px 0}
+.busy{background:var(--red2);border-radius:8px;padding:8px 10px;margin:4px 0}
+/* Toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:30px;transition:.25s;z-index:50;opacity:0}
+#toast.show{transform:translateX(-50%);opacity:1}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🎵 Ensaios do Louvor</h1><small id="modo"></small></div>
+  <div class="row"><span id="quem" class="muted" style="color:#fff"></span><button class="btn sec sm hide" id="sair">Sair</button></div>
+</header>
+<main id="app"></main>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+/* =====================================================================
+   CONFIGURAÇÃO DO FIREBASE
+   ---------------------------------------------------------------------
+   Cole abaixo as chaves do seu projeto (Console Firebase > Configurações
+   do projeto > Seus apps > Web). Enquanto estiver vazio, o app roda em
+   MODO DEMONSTRAÇÃO usando localStorage (dados só neste aparelho).
+
+   REGRAS BÁSICAS DO FIRESTORE (Firestore > Regras). Abertas para uso em
+   grupo pequeno — o PIN protege apenas contra edição por engano:
+     rules_version = '2';
+     service cloud.firestore { match /databases/{db}/documents {
+       match /{document=**} { allow read, write: if true; }
+     }}
+   Publicação gratuita: suba este index.html no GitHub Pages ou Netlify
+   (arraste a pasta em app.netlify.com/drop) e envie o link no WhatsApp.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBmaZB250WJUAN3N_ZOJjhSXHkBnyM7gqc",
+  authDomain: "ensaios-b291d.firebaseapp.com",
+  projectId: "ensaios-b291d",
+  storageBucket: "ensaios-b291d.firebasestorage.app",
+  messagingSenderId: "524496975557",
+  appId: "1:524496975557:web:10dc1dde12fb89c2f922ac"
+};
+const PIN_MESTRE = "1808"; // PIN do líder: edita/remove qualquer membro
+
+/* ===== Constantes ===== */
+const DIAS = ["seg","ter","qua","qui","sex","sab","dom"];
+const DIA_LBL = {seg:"Seg",ter:"Ter",qua:"Qua",qui:"Qui",sex:"Sáb".replace("Sáb","Sex"),sab:"Sáb",dom:"Dom"};
+const DIA_FULL = {seg:"Segunda-feira",ter:"Terça-feira",qua:"Quarta-feira",qui:"Quinta-feira",sex:"Sexta-feira",sab:"Sábado",dom:"Domingo"};
+const HORAS = Array.from({length:17},(_,i)=>String(i+7).padStart(2,"0")+":00");
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+/* ===== Utilitários ===== */
+const $ = s => document.querySelector(s);
+const esc = t => String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dayKey = d => DIAS[(d.getDay()+6)%7]; // getDay: 0=dom -> índice 6
+const uid = () => Math.random().toString(36).slice(2,10);
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)}
+function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+
+/* ===== Camada de dados (Firestore ou localStorage) ===== */
+const usaNuvem = !!(firebaseConfig.apiKey && firebaseConfig.projectId);
+let data = {membros:[], disp:{}};   // estado em memória
+let onChange = ()=>{};
+const store = {
+  async init(){
+    if(!usaNuvem){
+      try{data = JSON.parse(localStorage.getItem("louvor")||"null")||data}catch(e){}
+      return;
+    }
+    try{
+      const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const db = F.getFirestore(A.initializeApp(firebaseConfig));
+      this.F=F; this.db=db;
+      F.onSnapshot(F.collection(db,"membros"),s=>{data.membros=s.docs.map(d=>d.data());onChange()});
+      F.onSnapshot(F.collection(db,"disponibilidades"),s=>{data.disp={};s.docs.forEach(d=>data.disp[d.id]=d.data());onChange()});
+    }catch(e){console.warn("Firebase indisponível, usando localStorage",e);this.fail=true;
+      try{data=JSON.parse(localStorage.getItem("louvor")||"null")||data}catch(_){}}
+  },
+  local(){localStorage.setItem("louvor",JSON.stringify(data))},
+  cloud(){return usaNuvem && !this.fail},
+  async saveMembro(m){
+    const i=data.membros.findIndex(x=>x.id===m.id); i<0?data.membros.push(m):data.membros[i]=m;
+    this.cloud()?await this.F.setDoc(this.F.doc(this.db,"membros",m.id),m):this.local();
+  },
+  async delMembro(id){
+    data.membros=data.membros.filter(m=>m.id!==id);delete data.disp[id];
+    if(this.cloud()){await this.F.deleteDoc(this.F.doc(this.db,"membros",id));await this.F.deleteDoc(this.F.doc(this.db,"disponibilidades",id))}else this.local();
+  },
+  async saveDisp(id,d){
+    data.disp[id]=d;
+    this.cloud()?await this.F.setDoc(this.F.doc(this.db,"disponibilidades",id),d):this.local();
+  }
+};
+const getDisp = id => { const d=data.disp[id]||{}; d.rotinaSemanal=d.rotinaSemanal||{}; DIAS.forEach(k=>d.rotinaSemanal[k]=d.rotinaSemanal[k]||[]); d.excecoesMensais=d.excecoesMensais||{}; return d; };
+
+/* ===== Regra de disponibilidade: exceção da data > rotina semanal ===== */
+function livre(id, dataISO, dk, hora){
+  const d=getDisp(id);
+  const ex = dataISO && d.excecoesMensais[dataISO];
+  if(ex) return ex.tipo==="personalizado" && (ex.horarios||[]).includes(hora);
+  return d.rotinaSemanal[dk].includes(hora);
+}
+const motivo = (id,dataISO)=>{const ex=dataISO&&getDisp(id).excecoesMensais[dataISO];return ex&&ex.motivo||""};
+
+/* ===== Sessão ===== */
+let sessao = JSON.parse(sessionStorage.getItem("sessao")||"null"); // {id, lider}
+const setSessao = s => {sessao=s; s?sessionStorage.setItem("sessao",JSON.stringify(s)):sessionStorage.removeItem("sessao")};
+let aba = "rotina", editId = null;
+let calMes = new Date(); calMes.setDate(1);
+let semana = mondayOf(new Date());
+let modoPainel = "geral";
+let selecionados = null; // Set de ids no painel
+let celSel = null;
+
+/* ===== Grade pintável (clicar e arrastar, mouse e toque) ===== */
+function gradePintavel(el, cols, labels, isOn, setOn){
+  el.className="grid";
+  el.style.gridTemplateColumns=`44px repeat(${cols.length},1fr)`;
+  let h='<div></div>'+labels.map(l=>`<div class="gh">${l}</div>`).join("");
+  HORAS.forEach(hr=>{h+=`<div class="gt">${hr.slice(0,2)}h</div>`;cols.forEach(c=>{h+=`<div class="cell ${isOn(c,hr)?"on":""}" data-c="${c}" data-h="${hr}"></div>`})});
+  el.innerHTML=h;
+  let pintando=false, valor=true, ultimo=null;
+  const aplica=c=>{ if(!c||!c.dataset.c||c===ultimo)return; ultimo=c; setOn(c.dataset.c,c.dataset.h,valor); c.classList.toggle("on",valor) };
+  el.onpointerdown=e=>{const c=e.target.closest(".cell");if(!c)return;e.preventDefault();pintando=true;ultimo=null;valor=!c.classList.contains("on");aplica(c)};
+  el.onpointermove=e=>{if(!pintando)return;aplica(document.elementFromPoint(e.clientX,e.clientY)?.closest?.(".cell"))};
+  const fim=()=>{pintando=false}; el.onpointerup=fim; el.onpointercancel=fim; el.onpointerleave=fim;
+}
+
+/* ===== Render principal ===== */
+function render(){
+  $("#modo").textContent = usaNuvem&&!store.fail ? "Sincronizado na nuvem" : "Modo demonstração (somente neste aparelho)";
+  const app=$("#app");
+  $("#sair").classList.toggle("hide",!sessao);
+  const eu = sessao && data.membros.find(m=>m.id===sessao.id);
+  $("#quem").textContent = sessao ? (sessao.lider?"Líder":eu?eu.nome:"") : "";
+  if(sessao && !sessao.lider && !eu){setSessao(null)}
+  if(!sessao) return telaLogin(app);
+  if(!editId) editId = sessao.lider ? (data.membros[0]?.id||null) : sessao.id;
+  app.innerHTML=`<div class="tabs" role="tablist">
+    <button class="tab ${aba==="rotina"?"on":""}" data-a="rotina">Minha rotina</button>
+    <button class="tab ${aba==="cal"?"on":""}" data-a="cal">Calendário</button>
+    <button class="tab ${aba==="painel"?"on":""}" data-a="painel">Painel do líder</button></div><div id="aba"></div>`;
+  app.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{aba=b.dataset.a;render()});
+  const box=$("#aba");
+  if(aba==="painel") return painel(box);
+  if(!editId) {box.innerHTML='<div class="card muted">Nenhum integrante cadastrado ainda. Saia e use “+ Novo integrante”.</div>';return}
+  (aba==="rotina"?abaRotina:abaCal)(box);
+}
+onChange = ()=>{ if(!$("#modal").classList.contains("open") && !document.querySelector(".grid.drag")) render() };
+
+/* ===== Login ===== */
+function telaLogin(app){
+  const lista = data.membros.length
+    ? data.membros.map(m=>`<button class="mitem" data-id="${m.id}"><span><b>${esc(m.nome)}</b><br><span class="muted">${esc(m.funcao)}</span></span><span class="tag">${esc(m.categoria)}</span></button>`).join("")
+    : '<p class="muted">Ainda não há ninguém cadastrado. Toque em “+ Novo integrante” para começar.</p>';
+  app.innerHTML=`<div class="card"><h2>Quem é você?</h2><div class="mlist">${lista}</div>
+    <div class="row"><button class="btn ok" id="novo">+ Novo integrante</button><button class="btn sec" id="lider">Entrar como líder</button></div></div>`;
+  app.querySelectorAll(".mitem").forEach(b=>b.onclick=()=>{
+    const m=data.membros.find(x=>x.id===b.dataset.id);
+    pedirPin(`PIN de ${esc(m.nome)}`,p=>{
+      if(p===m.pin) return {id:m.id,lider:false};
+      if(p===PIN_MESTRE) return {id:m.id,lider:true};
+    });
+  });
+  $("#lider").onclick=()=>pedirPin("PIN mestre do líder",p=>p===PIN_MESTRE?{id:null,lider:true}:null);
+  $("#novo").onclick=formNovo;
+}
+function pedirPin(titulo,valida){
+  abrir(`<h3>${titulo}</h3><label for="pin">PIN de 4 dígitos</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <p id="err" class="muted" style="color:var(--red)"></p><div class="row"><button class="btn" id="ok">Entrar</button><button class="btn sec" id="x">Cancelar</button></div>`);
+  const go=()=>{const r=valida($("#pin").value);if(r){setSessao(r);editId=null;fechar();render()}else $("#err").textContent="PIN incorreto. Tente de novo."};
+  $("#ok").onclick=go;$("#pin").onkeydown=e=>e.key==="Enter"&&go();$("#x").onclick=fechar;$("#pin").focus();
+}
+function formNovo(){
+  abrir(`<h3>Novo integrante</h3>
+  <label for="n">Nome</label><input id="n" maxlength="40">
+  <label for="f">Instrumento / função</label><input id="f" list="fl" placeholder="Ex.: Violão"><datalist id="fl"><option>Vocal<option>Violão<option>Bateria<option>Teclado<option>Baixo<option>Guitarra<option>Som<option>Projeção</datalist>
+  <label for="c">Categoria</label><select id="c"><option>Vocal</option><option>Banda Base</option><option>Técnica</option></select>
+  <label for="p">PIN (4 números)</label><input id="p" type="password" inputmode="numeric" maxlength="4">
+  <p id="err" class="muted" style="color:var(--red)"></p>
+  <div class="row"><button class="btn ok" id="ok">Criar perfil</button><button class="btn sec" id="x">Cancelar</button></div>`);
+  $("#x").onclick=fechar;
+  $("#ok").onclick=async()=>{
+    const nome=$("#n").value.trim(),funcao=$("#f").value.trim(),pin=$("#p").value;
+    if(!nome||!funcao) return $("#err").textContent="Preencha nome e instrumento.";
+    if(!/^\d{4}$/.test(pin)) return $("#err").textContent="O PIN precisa ter exatamente 4 números.";
+    const m={id:uid(),nome,funcao,categoria:$("#c").value,pin};
+    await store.saveMembro(m); setSessao({id:m.id,lider:false}); editId=null; fechar(); render(); toast("Perfil criado!");
+  };
+}
+$("#sair").onclick=()=>{setSessao(null);editId=null;render()};
+
+/* ===== Seletor de membro (para o líder editar outros) ===== */
+function seletorMembro(){
+  if(!sessao.lider) return "";
+  return `<div class="card"><label for="sel" style="margin-top:0">Editando a agenda de:</label><select id="sel">${data.membros.map(m=>`<option value="${m.id}" ${m.id===editId?"selected":""}>${esc(m.nome)} (${esc(m.funcao)})</option>`).join("")}</select></div>`;
+}
+function ligaSeletor(){const s=$("#sel");if(s)s.onchange=()=>{editId=s.value;render()}}
+
+/* ===== ABA 1: rotina semanal ===== */
+function abaRotina(box){
+  const d=getDisp(editId);
+  box.innerHTML=seletorMembro()+`<div class="card"><h2>Minha rotina semanal</h2>
+  <p class="muted">Toque e arraste para pintar os horários em que você está <b>livre</b> para ensaiar. Cinza = ocupado.</p>
+  <div class="legend"><span><i style="background:var(--off)"></i>Ocupado</span><span><i style="background:var(--g2)"></i>Livre</span></div>
+  <div class="gridwrap"><div id="g"></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn ok" id="salvar">Salvar minha rotina</button><button class="btn sec" id="limpar">Limpar tudo</button></div></div>`;
+  ligaSeletor();
+  gradePintavel($("#g"),DIAS,DIAS.map(k=>DIA_LBL[k]),(k,h)=>d.rotinaSemanal[k].includes(h),(k,h,v)=>{
+    const a=d.rotinaSemanal[k];const i=a.indexOf(h);
+    if(v&&i<0)a.push(h);if(!v&&i>=0)a.splice(i,1);
+  });
+  $("#limpar").onclick=()=>{DIAS.forEach(k=>d.rotinaSemanal[k]=[]);abaRotina(box)};
+  $("#salvar").onclick=async()=>{DIAS.forEach(k=>d.rotinaSemanal[k].sort());await store.saveDisp(editId,d);toast("Rotina salva ✔")};
+}
+
+/* ===== ABA 2: calendário e exceções ===== */
+function abaCal(box){
+  const d=getDisp(editId), y=calMes.getFullYear(), m=calMes.getMonth();
+  const off=(new Date(y,m,1).getDay()+6)%7, total=new Date(y,m+1,0).getDate(), hoje=iso(new Date());
+  let cells=DIAS.map(k=>`<div class="dow">${DIA_LBL[k]}</div>`).join("")+'<div class="day out"></div>'.repeat(off);
+  for(let i=1;i<=total;i++){
+    const k=iso(new Date(y,m,i)), ex=d.excecoesMensais[k];
+    cells+=`<button class="day ${k===hoje?"hoje":""}" data-d="${k}" aria-label="Dia ${i}">${i}${ex?`<span class="dot ${ex.tipo==="indisponivel"?"r":"b"}"></span>`:""}</button>`;
+  }
+  box.innerHTML=seletorMembro()+`<div class="card"><div class="row sp"><button class="btn sec sm" id="prev" aria-label="Mês anterior">‹</button><h2>${MESES[m]} ${y}</h2><button class="btn sec sm" id="next" aria-label="Próximo mês">›</button></div>
+  <div class="legend"><span><i style="background:var(--red)"></i>Indisponível</span><span><i style="background:var(--blue)"></i>Horário personalizado</span></div>
+  <div class="cal">${cells}</div></div>`;
+  ligaSeletor();
+  $("#prev").onclick=()=>{calMes.setMonth(m-1);abaCal(box)};
+  $("#next").onclick=()=>{calMes.setMonth(m+1);abaCal(box)};
+  box.querySelectorAll(".day[data-d]").forEach(b=>b.onclick=()=>modalDia(b.dataset.d,()=>abaCal(box)));
+}
+function modalDia(dataISO,volta){
+  const d=getDisp(editId), ex=d.excecoesMensais[dataISO];
+  let tipo=ex?ex.tipo:"padrao", horas=new Set(ex&&ex.tipo==="personalizado"?ex.horarios:[]), mot=ex?.motivo||"";
+  const dt=new Date(dataISO+"T12:00:00"), dk=dayKey(dt);
+  const desenha=()=>{
+    abrir(`<h3>${DIA_FULL[dk]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</h3><div style="margin-top:12px">
+    <button class="opt ${tipo==="padrao"?"on":""}" data-t="padrao"><b>Seguir minha rotina semanal</b><br><span class="muted">Remove qualquer exceção desta data</span></button>
+    <button class="opt ${tipo==="indisponivel"?"on":""}" data-t="indisponivel"><b>Indisponível o dia inteiro</b></button>
+    ${tipo==="indisponivel"?`<label for="mot">Motivo (opcional)</label><input id="mot" value="${esc(mot)}" placeholder="Ex.: Viagem de Natal">`:""}
+    <button class="opt ${tipo==="personalizado"?"on":""}" data-t="personalizado"><b>Horários livres específicos neste dia</b></button>
+    ${tipo==="personalizado"?'<div class="gridwrap"><div id="g"></div></div>':""}</div>
+    <div class="row" style="margin-top:12px"><button class="btn ok" id="ok">Salvar este dia</button><button class="btn sec" id="x">Cancelar</button></div>`);
+    $("#sheet").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const mi=$("#mot");if(mi)mot=mi.value;tipo=b.dataset.t;desenha()});
+    if(tipo==="personalizado") gradePintavel($("#g"),["d"],[DIA_LBL[dk]],(c,h)=>horas.has(h),(c,h,v)=>v?horas.add(h):horas.delete(h));
+    $("#x").onclick=fechar;
+    $("#ok").onclick=async()=>{
+      const mi=$("#mot");if(mi)mot=mi.value.trim();
+      if(tipo==="padrao")delete d.excecoesMensais[dataISO];
+      else d.excecoesMensais[dataISO]={tipo,horarios:tipo==="personalizado"?[...horas].sort():[],motivo:tipo==="indisponivel"?mot:""};
+      await store.saveDisp(editId,d);fechar();volta();toast("Dia salvo ✔");
+    };
+  };
+  desenha();
+}
+
+/* ===== ABA 3: painel do líder ===== */
+function painel(box){
+  if(!data.membros.length){box.innerHTML='<div class="card muted">Cadastre integrantes para ver a conciliação de horários.</div>';return}
+  if(!selecionados) selecionados=new Set(data.membros.map(m=>m.id));
+  [...selecionados].forEach(i=>{if(!data.membros.find(m=>m.id===i))selecionados.delete(i)});
+  const ativos=data.membros.filter(m=>selecionados.has(m.id));
+  const datas=DIAS.map((k,i)=>{const x=new Date(semana);x.setDate(x.getDate()+i);return x});
+  const fmt=x=>`${String(x.getDate()).padStart(2,"0")}/${String(x.getMonth()+1).padStart(2,"0")}`;
+  box.innerHTML=`<div class="card"><h2>Mapa de calor</h2>
+  <div class="chips"><button class="chip ${modoPainel==="geral"?"on":""}" data-m="geral">Visão semanal geral</button><button class="chip ${modoPainel==="semana"?"on":""}" data-m="semana">Semana específica</button></div>
+  ${modoPainel==="semana"?`<div class="row sp"><button class="btn sec sm" id="sp">‹</button><b>${fmt(datas[0])} a ${fmt(datas[6])}</b><button class="btn sec sm" id="sn">›</button></div>`:""}
+  <div class="chips"><button class="chip q" data-q="todos">Equipe completa</button><button class="chip q" data-q="Banda Base">Apenas banda base</button><button class="chip q" data-q="Vocal">Apenas vocais</button></div>
+  <div class="chips">${data.membros.map(m=>`<button class="chip ${selecionados.has(m.id)?"on":""}" data-i="${m.id}">${esc(m.nome)}</button>`).join("")}</div>
+  ${ativos.length?`<div class="gridwrap"><div id="hm" class="grid"></div></div>
+  <div class="legend"><span><i style="background:var(--g1)"></i>100%</span><span><i style="background:var(--g2)"></i>75%+</span><span><i style="background:var(--yel)"></i>50%+</span><span><i style="background:var(--off)"></i>&lt;50%</span></div>`:'<p class="muted">Selecione ao menos um integrante.</p>'}
+  ${sessao.lider?`<details style="margin-top:8px"><summary class="muted">Gerenciar integrantes</summary>${data.membros.map(m=>`<div class="row sp" style="margin:6px 0"><span>${esc(m.nome)} <span class="muted">${esc(m.funcao)}</span></span><button class="btn bad sm" data-del="${m.id}">Remover</button></div>`).join("")}</details>`:""}</div>`;
+  box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{modoPainel=b.dataset.m;celSel=null;painel(box)});
+  box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;selecionados=new Set(data.membros.filter(m=>q==="todos"||m.categoria===q).map(m=>m.id));painel(box)});
+  box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=b.dataset.i;selecionados.has(i)?selecionados.delete(i):selecionados.add(i);painel(box)});
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Remover este integrante e sua agenda?"))store.delMembro(b.dataset.del).then(()=>{selecionados=null;if(editId===b.dataset.del)editId=null;render()})});
+  if($("#sp")){$("#sp").onclick=()=>{semana.setDate(semana.getDate()-7);painel(box)};$("#sn").onclick=()=>{semana.setDate(semana.getDate()+7);painel(box)}}
+  if(!ativos.length) return;
+  const hm=$("#hm"); hm.style.gridTemplateColumns="44px repeat(7,1fr)";
+  const dataDe=(i)=>modoPainel==="semana"?iso(datas[i]):null;
+  let h='<div></div>'+DIAS.map((k,i)=>`<div class="gh">${DIA_LBL[k]}${modoPainel==="semana"?`<br>${fmt(datas[i])}`:""}</div>`).join("");
+  HORAS.forEach(hr=>{h+=`<div class="gt">${hr.slice(0,2)}h</div>`;DIAS.forEach((k,i)=>{
+    const n=ativos.filter(m=>livre(m.id,dataDe(i),k,hr)).length,p=n/ativos.length;
+    const bg=p===1?"var(--g1)":p>=.75?"var(--g2)":p>=.5?"var(--yel)":"var(--off)";
+    h+=`<button class="cell" style="background:${bg};color:${p===1?"#fff":"var(--ink)"};border:0;padding:0" data-i="${i}" data-h="${hr}" title="${Math.round(p*100)}%">${n}/${ativos.length}</button>`})});
+  hm.innerHTML=h;
+  hm.onclick=e=>{const c=e.target.closest(".cell");if(c)inspetor(+c.dataset.i,c.dataset.h,ativos,dataDe(+c.dataset.i),datas[+c.dataset.i])};
+}
+function inspetor(i,hr,ativos,dataISO,dt){
+  const k=DIAS[i], L=ativos.filter(m=>livre(m.id,dataISO,k,hr)), O=ativos.filter(m=>!livre(m.id,dataISO,k,hr));
+  const pct=Math.round(L.length/ativos.length*100), hh=hr.slice(0,2)+"h";
+  const quando=`${DIA_FULL[k]}${dataISO?` (${String(dt.getDate()).padStart(2,"0")}/${String(dt.getMonth()+1).padStart(2,"0")})`:""} às ${hh}`;
+  abrir(`<h3>${quando}</h3><p class="muted">${L.length} de ${ativos.length} livres (${pct}%)</p>
+  <h4 style="color:var(--g1);margin:10px 0 4px">Livres</h4>${L.map(m=>`<div class="free">${esc(m.nome)} · ${esc(m.funcao)}</div>`).join("")||'<p class="muted">Ninguém.</p>'}
+  <h4 style="color:var(--red);margin:10px 0 4px">Indisponíveis</h4>${O.map(m=>{const r=motivo(m.id,dataISO);return `<div class="busy">${esc(m.nome)} · ${esc(m.funcao)}${r?`<br><span class="muted">${esc(r)}</span>`:""}</div>`}).join("")||'<p class="muted">Ninguém.</p>'}
+  <div class="row" style="margin-top:12px"><button class="btn ok" id="cp">Copiar resumo para WhatsApp</button><button class="btn sec" id="x">Fechar</button></div>`);
+  $("#x").onclick=fechar;
+  $("#cp").onclick=async()=>{
+    let t=`🎵 *Sugestão de ensaio:* ${quando}\n${pct===100?"✅ 100% da equipe confirmada!":`👥 ${L.length}/${ativos.length} disponíveis (${pct}%)`}`;
+    if(O.length)t+=`\n\n❌ Não podem: ${O.map(m=>m.nome+(motivo(m.id,dataISO)?` (${motivo(m.id,dataISO)})`:"")).join(", ")}`;
+    try{await navigator.clipboard.writeText(t);toast("Resumo copiado ✔")}catch(e){prompt("Copie o texto:",t)}
+  };
+}
+
+/* ===== Modal ===== */
+function abrir(html){$("#sheet").innerHTML=html;$("#modal").classList.add("open")}
+function fechar(){$("#modal").classList.remove("open")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")fechar()};
+
+/* ===== Início ===== */
+store.init().then(render);
+</script>
+</body>
+</html>
